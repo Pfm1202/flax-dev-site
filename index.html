@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FLAX MALCOM DEV SITE</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:          #0d1117;
+      --surface:     #161b27;
+      --surface-2:   #1c2333;
+      --surface-3:   #222a3d;
+      --purple:      #6d5aff;
+      --purple-light:#9d8fff;
+      --purple-dim:  rgba(109,90,255,0.15);
+      --purple-glow: rgba(109,90,255,0.35);
+      --border:      rgba(255,255,255,0.07);
+      --border-p:    rgba(109,90,255,0.3);
+      --text:        #ffffff;
+      --text-sub:    rgba(255,255,255,0.55);
+      --text-dim:    rgba(255,255,255,0.3);
+      --green:       #22c55e;
+      --red:         #ff4d6a;
+      --gold:        #f59e0b;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID OVERLAY ── */
+    body::before {
+      content:'';
+      position: fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(109,90,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(109,90,255,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── AMBIENT ORBS ── */
+    .orb {
+      position: fixed; border-radius:50%;
+      filter: blur(100px); opacity:0.13;
+      pointer-events:none; z-index:0;
+    }
+    .orb-1 { width:500px;height:500px;background:#6d5aff;top:-150px;left:-150px; }
+    .orb-2 { width:380px;height:380px;background:#9d8fff;bottom:-100px;right:-100px; }
+
+    /* ── CANVAS PARTICLES ── */
+    #cvs { position:fixed;inset:0;z-index:0;pointer-events:none; }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky; top:0; z-index:100;
+      width:100%;
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none;
+    }
+    .nav-logo {
+      width:40px; height:40px; border-radius:50%;
+      object-fit:cover;
+      border:2px solid var(--purple);
+      box-shadow: 0 0 12px var(--purple-glow);
+    }
+    .nav-name {
+      font-family:'Orbitron',monospace;
+      font-size:0.82rem; font-weight:700;
+      color: var(--purple-light);
+      letter-spacing:0.06em;
+      line-height:1.2;
+    }
+    .nav-name span { display:block; font-size:0.6rem; color:var(--text-dim); font-family:'Inter',sans-serif; font-weight:500; letter-spacing:0.12em; }
+    .nav-links {
+      display:flex; gap:6px;
+    }
+    .nav-links a {
+      font-size:0.78rem; color:var(--text-sub);
+      text-decoration:none; padding:6px 12px;
+      border-radius:8px;
+      transition: color .2s, background .2s;
+    }
+    .nav-links a:hover { color:var(--text); background:var(--surface-2); }
+    .nav-pill {
+      display:flex; align-items:center; gap:6px;
+      background: var(--purple-dim);
+      border:1px solid var(--border-p);
+      border-radius:999px;
+      padding:5px 14px;
+      font-size:0.75rem;
+      color:var(--purple-light);
+      font-weight:600;
+    }
+    .pulse-dot {
+      width:7px;height:7px;border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 6px var(--green);
+      animation: pdot 2s infinite;
+    }
+    @keyframes pdot{0%,100%{opacity:1}50%{opacity:.35}}
+
+    /* ── HERO ── */
+    .hero {
+      position:relative; z-index:1;
+      display:flex; flex-direction:column;
+      align-items:center; text-align:center;
+      padding: 80px 24px 60px;
+    }
+    .hero-avatar {
+      width:100px; height:100px; border-radius:50%;
+      object-fit:cover;
+      border:3px solid var(--purple);
+      box-shadow: 0 0 0 8px rgba(109,90,255,0.12), 0 0 40px var(--purple-glow);
+      margin-bottom:22px;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:7px;
+      background:var(--purple); color:#fff;
+      font-size:0.72rem; font-weight:700;
+      letter-spacing:0.14em; padding:6px 16px;
+      border-radius:999px; margin-bottom:18px;
+    }
+    .hero h1 {
+      font-family:'Orbitron',monospace;
+      font-size:clamp(1.7rem,5vw,3rem);
+      font-weight:900; color:#fff;
+      letter-spacing:0.04em; line-height:1.15;
+      margin-bottom:10px;
+    }
+    .hero h1 span { color:var(--purple-light); }
+    .hero-sub {
+      font-size:1rem; color:var(--text-sub);
+      max-width:420px; line-height:1.65;
+      margin-bottom:30px;
+    }
+    .hero-stats {
+      display:flex; gap:24px; flex-wrap:wrap; justify-content:center;
+    }
+    .stat {
+      display:flex; flex-direction:column; align-items:center;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:12px; padding:14px 22px;
+      min-width:90px;
+    }
+    .stat-val {
+      font-family:'Orbitron',monospace;
+      font-size:1.3rem; font-weight:700;
+      color:var(--purple-light);
+    }
+    .stat-lbl { font-size:0.68rem; color:var(--text-dim); margin-top:3px; letter-spacing:0.08em; }
+
+    /* ── SECTION ── */
+    section {
+      position:relative; z-index:1;
+      width:100%; max-width:900px;
+      margin:0 auto; padding:0 20px 60px;
+    }
+    .sec-header {
+      display:flex; align-items:center; gap:12px;
+      margin-bottom:28px;
+    }
+    .sec-line { flex:1; height:1px; background:var(--border); }
+    .sec-label {
+      font-size:0.7rem; font-weight:700;
+      letter-spacing:0.18em; color:var(--purple-light);
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    /* ── TOOLS GRID ── */
+    .tools-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap:14px;
+    }
+    .tool-card {
+      background: var(--surface);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:22px 20px;
+      display:flex; flex-direction:column; gap:12px;
+      cursor:pointer;
+      text-decoration:none; color:inherit;
+      transition: border-color .25s, transform .2s, box-shadow .25s;
+      position:relative; overflow:hidden;
+    }
+    .tool-card::before {
+      content:'';
+      position:absolute; inset:0;
+      background: linear-gradient(135deg, var(--purple-dim), transparent);
+      opacity:0; transition: opacity .25s;
+      border-radius:16px;
+    }
+    .tool-card:hover { border-color:var(--border-p); transform:translateY(-3px); box-shadow:0 12px 36px rgba(109,90,255,0.18); }
+    .tool-card:hover::before { opacity:1; }
+    .tool-icon {
+      font-size:1.8rem; line-height:1;
+    }
+    .tool-name {
+      font-size:0.97rem; font-weight:700;
+      color:var(--text); letter-spacing:0.02em;
+    }
+    .tool-desc {
+      font-size:0.8rem; color:var(--text-sub); line-height:1.5;
+    }
+    .tool-arrow {
+      margin-top:auto;
+      display:flex; align-items:center; gap:6px;
+      font-size:0.75rem; font-weight:600;
+      color:var(--purple-light);
+    }
+    .tool-tag {
+      position:absolute; top:14px; right:14px;
+      font-size:0.62rem; font-weight:700;
+      letter-spacing:0.1em; padding:3px 8px;
+      border-radius:999px;
+    }
+    .tag-live { background:rgba(34,197,94,0.12); color:var(--green); border:1px solid rgba(34,197,94,0.25); }
+    .tag-tg   { background:rgba(0,136,204,0.12); color:#29b6f6;  border:1px solid rgba(0,136,204,0.25); }
+    .tag-wa   { background:rgba(37,211,102,0.12);color:#25d366;  border:1px solid rgba(37,211,102,0.25);}
+    .tag-new  { background:rgba(245,158,11,0.12); color:var(--gold); border:1px solid rgba(245,158,11,0.25); }
+
+    /* ── SOCIAL STRIP ── */
+    .social-grid {
+      display:flex; flex-wrap:wrap; gap:12px;
+    }
+    .social-card {
+      display:flex; align-items:center; gap:12px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:12px; padding:14px 18px;
+      text-decoration:none; color:var(--text);
+      flex:1; min-width:180px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .social-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+    .social-icon {
+      width:40px; height:40px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.1rem; flex-shrink:0;
+    }
+    .si-yt  { background:rgba(255,0,0,0.15);    color:#ff0000; }
+    .si-tt  { background:rgba(0,0,0,0.3);        color:#fff;    border:1px solid rgba(255,255,255,0.1); }
+    .si-gh  { background:rgba(255,255,255,0.08); color:#fff; }
+    .si-wa  { background:rgba(37,211,102,0.15);  color:#25d366; }
+    .social-info {}
+    .social-name { font-size:0.85rem; font-weight:600; }
+    .social-handle { font-size:0.72rem; color:var(--text-dim); margin-top:1px; }
+    .social-card:hover .social-icon { filter:brightness(1.2); }
+
+    /* ── ABOUT CARD ── */
+    .about-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:20px; padding:30px 26px;
+      display:flex; gap:24px; align-items:flex-start;
+    }
+    .about-img {
+      width:80px;height:80px;border-radius:50%;
+      object-fit:cover; flex-shrink:0;
+      border:2px solid var(--purple);
+      box-shadow:0 0 0 5px rgba(109,90,255,0.12);
+    }
+    .about-text h3 { font-size:1.1rem; font-weight:700; margin-bottom:6px; }
+    .about-text p  { font-size:0.85rem; color:var(--text-sub); line-height:1.65; }
+    .about-chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .chip {
+      font-size:0.72rem; font-weight:600;
+      background:var(--purple-dim); color:var(--purple-light);
+      border:1px solid var(--border-p);
+      border-radius:999px; padding:4px 12px;
+    }
+
+    /* ── FEATURES BAND ── */
+    .features-band {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;
+    }
+    .feat {
+      background:var(--surface-2);
+      border:1px solid var(--border);
+      border-radius:12px; padding:18px 16px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .feat-icon { font-size:1.4rem; }
+    .feat-name { font-size:0.88rem; font-weight:700; }
+    .feat-desc { font-size:0.76rem; color:var(--text-sub); line-height:1.45; }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:1;
+      border-top:1px solid var(--border);
+      background:var(--surface);
+      padding:36px 24px 24px;
+      text-align:center;
+    }
+    .footer-logo {
+      width:50px;height:50px;border-radius:50%;
+      object-fit:cover; border:2px solid var(--border-p);
+      margin-bottom:14px;
+    }
+    .footer-title {
+      font-family:'Orbitron',monospace;
+      font-size:0.85rem; font-weight:700;
+      color:var(--purple-light); margin-bottom:6px;
+    }
+    .footer-sub { font-size:0.75rem; color:var(--text-dim); margin-bottom:20px; }
+    .footer-links {
+      display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:20px;
+    }
+    .footer-links a {
+      font-size:0.75rem; color:var(--text-dim);
+      text-decoration:none; padding:4px 10px;
+      border-radius:6px; border:1px solid var(--border);
+      transition:color .2s, border-color .2s;
+    }
+    .footer-links a:hover { color:var(--text); border-color:var(--border-p); }
+    .footer-divider { height:1px; background:var(--border); margin:16px 0; }
+    .footer-copy {
+      font-size:0.7rem; color:var(--text-dim); line-height:1.8;
+    }
+    .footer-copy span { color:var(--purple-light); font-weight:600; }
+
+    /* ── TOAST ── */
+    .toast {
+      position:fixed; bottom:24px; left:50%;
+      transform:translateX(-50%) translateY(80px);
+      background:var(--surface); border:1px solid var(--purple);
+      border-radius:10px; padding:10px 18px;
+      color:var(--purple-light); font-size:0.82rem; font-weight:600;
+      display:flex; align-items:center; gap:8px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+      z-index:9999; opacity:0;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+      white-space:nowrap;
+    }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .55s ease, transform .55s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:640px){
+      .nav-links { display:none; }
+      .hero { padding:56px 18px 44px; }
+      .hero h1 { font-size:1.8rem; }
+      .about-card { flex-direction:column; }
+      .hero-stats { gap:12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AMBIENT -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <canvas id="cvs"></canvas>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a class="nav-brand" href="#">
+      <img src="https://files.catbox.moe/pkte8o.jpg" alt="Logo" class="nav-logo">
+      <div class="nav-name">
+        FLAX MALCOM
+        <span>DEV SITE</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#tools">Tools</a>
+      <a href="#social">Social</a>
+      <a href="#about">About</a>
+    </div>
+    <div class="nav-pill">
+      <div class="pulse-dot"></div>
+      All Systems Live
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <img src="https://files.catbox.moe/pkte8o.jpg" alt="FLAX MALCOM" class="hero-avatar">
+    <div class="hero-badge">⚡ DEVELOPER · BOT MAKER · CREATOR</div>
+    <h1>FLAX <span>MALCOM</span><br>DEV SITE</h1>
+    <p class="hero-sub">Your one-stop hub for WhatsApp bots, AI tools, and developer resources — built and maintained by FLAX MALCOM.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">2+</div><div class="stat-lbl">BOTS LIVE</div></div>
+      <div class="stat"><div class="stat-val">24/7</div><div class="stat-lbl">UPTIME</div></div>
+      <div class="stat"><div class="stat-val">∞</div><div class="stat-lbl">FEATURES</div></div>
+      <div class="stat"><div class="stat-val">FREE</div><div class="stat-lbl">TO USE</div></div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <section id="tools">
+    <div class="sec-header reveal">
+      <div class="sec-line"></div>
+      <div class="sec-label">// Available Bots & Ai</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="tools-grid">
+
+      <a class="tool-card reveal" href="https://flax-mini-v1.onrender.com" target="_blank" rel="noopener">
+        <span class="tool-tag tag-live">LIVE</span>
+        <div class="tool-icon">✨</div>
+        <div class="tool-name">ꜰʟᴀx ᴍɪɴɪ ᴘᴀɪʀ 1</div>
+        <div class="tool-desc">Generate a WhatsApp pairing code instantly. Fast, reliable, no login required.</div>
+        <div class="tool-arrow"><i class="fas fa-external-link-alt"></i> Open & Pair</div>
+      </a>
+
+      <a class="tool-card reveal" href="https://flax-md-pair1.onrender.com/" target="_blank" rel="noopener">
+        <span class="tool-tag tag-live">LIVE</span>
+        <div class="tool-icon">🌟</div>
+        <div class="tool-name">ꜰʟᴀx ᴍɪɴɪ ᴘᴀɪʀ 2</div>
+        <div class="tool-desc">Alternative pairing endpoint — use this if Pair 1 is busy or slow to respond.</div>
+        <div class="tool-arrow"><i class="fas fa-external-link-alt"></i> Open & Pair</div>
+      </a>
+
+      <a class="tool-card reveal" href="https://t.me/flaxmdv2_bot" target="_blank" rel="noopener">
+        <span class="tool-tag tag-tg">TELEGRAM</span>
+        <div class="tool-icon">🔥</div>
+        <div class="tool-name">ꜰʟᴀx ᴍᴅ ᴠ2</div>
+        <div class="tool-desc">The flagship WhatsApp bot — loaded with features, commands, and automation.</div>
+        <div class="tool-arrow"><i class="fab fa-telegram"></i> Open on Telegram</div>
+      </a>
+
+      <a class="tool-card reveal" href="https://t.me/flaxai_bot" target="_blank" rel="noopener">
+        <span class="tool-tag tag-new">AI</span>
+        <div class="tool-icon">🤖</div>
+        <div class="tool-name">ꜰʟᴀx ᴀɪ ᴠɪᴅ ɢᴇɴ</div>
+        <div class="tool-desc">AI-powered video generation bot — create stunning videos from text prompts.</div>
+        <div class="tool-arrow"><i class="fab fa-telegram"></i> Open on Telegram</div>
+      </a>
+
+      <a class="tool-card reveal" href="https://whatsapp.com/channel/0029VbDEaS2HbFVCaVEy322u" target="_blank" rel="noopener">
+        <span class="tool-tag tag-wa">WHATSAPP</span>
+        <div class="tool-icon">🔗</div>
+        <div class="tool-name">ᴡʜᴀᴛsᴀᴘᴘ ᴄʜᴀɴɴᴇʟ</div>
+        <div class="tool-desc">Follow the official WhatsApp channel for updates, new releases, and announcements.</div>
+        <div class="tool-arrow"><i class="fab fa-whatsapp"></i> Join Channel</div>
+      </a>
+
+      <a class="tool-card reveal" href="https://wa.me/263775597819" target="_blank" rel="noopener">
+        <span class="tool-tag tag-wa">SUPPORT</span>
+        <div class="tool-icon">📞</div>
+        <div class="tool-name">ᴄᴏɴᴛᴀᴄᴛ ᴅᴇᴠ</div>
+        <div class="tool-desc">Reach FLAX MALCOM directly on WhatsApp for support, collabs, or custom bot orders.</div>
+        <div class="tool-arrow"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FEATURES BAND -->
+  <section>
+    <div class="sec-header reveal">
+      <div class="sec-line"></div>
+      <div class="sec-label">// Why Choose FLAX Tools</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="features-band">
+      <div class="feat reveal">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-name">Blazing Fast</div>
+        <div class="feat-desc">All tools hosted on reliable servers with minimal latency and 24/7 uptime.</div>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon">🔐</div>
+        <div class="feat-name">Secure Pairing</div>
+        <div class="feat-desc">Your number is never stored. Codes are generated fresh every request.</div>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon">🤖</div>
+        <div class="feat-name">AI Powered</div>
+        <div class="feat-desc">Bots enhanced with AI for smarter replies, media generation, and automation.</div>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon">🛠️</div>
+        <div class="feat-name">Always Updated</div>
+        <div class="feat-desc">Regular patches, new features, and bug fixes pushed by the developer.</div>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon">📲</div>
+        <div class="feat-name">Mobile Friendly</div>
+        <div class="feat-desc">All tools and sites designed to work perfectly on any mobile device.</div>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-icon">💬</div>
+        <div class="feat-name">Community Support</div>
+        <div class="feat-desc">Active WhatsApp channel and Telegram bot for instant help anytime.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="social">
+    <div class="sec-header reveal">
+      <div class="sec-line"></div>
+      <div class="sec-label">// Find Me Online</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="social-grid">
+
+      <a class="social-card reveal" href="https://youtube.com/@flaxmalcom?si=0yA_7p5HLNRd3JnJ" target="_blank" rel="noopener">
+        <div class="social-icon si-yt"><i class="fab fa-youtube"></i></div>
+        <div class="social-info">
+          <div class="social-name">ʏᴏᴜᴛᴜʙᴇ</div>
+          <div class="social-handle">@flaxmalcom</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--text-dim);font-size:.75rem"></i>
+      </a>
+
+      <a class="social-card reveal" href="https://tiktok.com/@flax_malcom_tech" target="_blank" rel="noopener">
+        <div class="social-icon si-tt"><i class="fab fa-tiktok"></i></div>
+        <div class="social-info">
+          <div class="social-name">ᴛɪᴋᴛᴏᴋ</div>
+          <div class="social-handle">@flax_malcom_tech</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--text-dim);font-size:.75rem"></i>
+      </a>
+
+      <a class="social-card reveal" href="https://github.com/FlaxMalcom" target="_blank" rel="noopener">
+        <div class="social-icon si-gh"><i class="fab fa-github"></i></div>
+        <div class="social-info">
+          <div class="social-name">ɢɪᴛʜᴜʙ</div>
+          <div class="social-handle">FlaxMalcom</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--text-dim);font-size:.75rem"></i>
+      </a>
+
+      <a class="social-card reveal" href="https://wa.me/263775597819" target="_blank" rel="noopener">
+        <div class="social-icon si-wa"><i class="fab fa-whatsapp"></i></div>
+        <div class="social-info">
+          <div class="social-name">ᴡʜᴀᴛsᴀᴘᴘ</div>
+          <div class="social-handle">+263 775 597 819</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto;color:var(--text-dim);font-size:.75rem"></i>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sec-header reveal">
+      <div class="sec-line"></div>
+      <div class="sec-label">// About the Developer</div>
+      <div class="sec-line"></div>
+    </div>
+    <div class="about-card reveal">
+      <img src="https://files.catbox.moe/pkte8o.jpg" alt="FLAX MALCOM" class="about-img">
+      <div class="about-text">
+        <h3>FLAX MALCOM</h3>
+        <p>Independent developer and bot creator specializing in WhatsApp automation, AI integrations, and web tooling. Passionate about building free, accessible tools for everyone — from simple pair sites to fully-featured AI bots.</p>
+        <div class="about-chips">
+          <span class="chip">WhatsApp Bots</span>
+          <span class="chip">AI Tools</span>
+          <span class="chip">Web Dev</span>
+          <span class="chip">Open Source</span>
+          <span class="chip">Automation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <img src="https://files.catbox.moe/pkte8o.jpg" alt="Logo" class="footer-logo">
+    <div class="footer-title">FLAX MALCOM DEV SITE</div>
+    <div class="footer-sub">Your hub for bots, tools & developer resources</div>
+    <div class="footer-links">
+      <a href="#tools">Tools</a>
+      <a href="https://t.me/flaxmdv2_bot" target="_blank">FLAX MD V2</a>
+      <a href="https://t.me/flaxai_bot" target="_blank">AI Vid Gen</a>
+      <a href="https://wa.me/263775597819" target="_blank">Contact</a>
+      <a href="https://github.com/FlaxMalcom" target="_blank">GitHub</a>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-copy">
+      © 2025 – 2026 <span>GHOST DEVS</span>. All rights reserved.<br>
+      Built with 🔥 by <span>FLAX MALCOM</span> · Not affiliated with WhatsApp Inc. or Meta Platforms.
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-text">Copied!</span>
+  </div>
+
+  <script>
+    /* ── PARTICLES ── */
+    (function(){
+      const c=document.getElementById('cvs'), ctx=c.getContext('2d');
+      let W,H,pts=[];
+      function resize(){ W=c.width=innerWidth; H=c.height=innerHeight; }
+      resize(); addEventListener('resize',resize);
+      for(let i=0;i<60;i++) pts.push({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.3});
+      function draw(){
+        ctx.clearRect(0,0,W,H);
+        pts.forEach(p=>{
+          p.x+=p.vx; p.y+=p.vy;
+          if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+          if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fillStyle='rgba(109,90,255,0.45)'; ctx.fill();
+        });
+        for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+          const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+          if(d<130){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+            ctx.strokeStyle=`rgba(109,90,255,${0.1*(1-d/130)})`; ctx.lineWidth=.5; ctx.stroke(); }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ── SCROLL REVEAL ── */
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    },{threshold:0.12});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+    /* ── TOOL CARD CLICK → open link (handled by <a> tags natively) ── */
+
+    /* ── TOAST ── */
+    function showToast(msg){
+      const t=document.getElementById('toast');
+      document.getElementById('toast-text').textContent=msg;
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'),3000);
+    }
+  </script>
+</body>
+</html>
